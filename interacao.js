@@ -1,97 +1,100 @@
 var listaHamburguer = [];
 
-function acessarcarrinho(){
+function acessarcarrinho() {
+  var divs = document.getElementsByClassName("carrinhopai");
+  var div = divs[0];
 
-    var divs = document.getElementsByClassName('carrinhopai');
-    var div = divs[0]; // Acessando o primeiro elemento da coleção
-     
-     if(div.style.display === 'none'){
-         div.style.display = 'flex';
-     }else{
-         div.style.display = 'none';
-     }    
- }
-
-
-function pedir(){
-
-   var divs = document.getElementsByClassName('carrinhopai');
-   var div = divs[0]; // Acessando o primeiro elemento da coleção
-   var endereco = document.getElementById('local'); 
-
-    if(div.style.display === 'flex' && endereco.value != ""){
-        div.style.display = 'none';
-        window.alert("pedido realizado com sucesso");
-        
-    }else{
-        div.style.display = 'flex';
-        window.alert("digite um endereço");
-    }    
+  if (div.style.display === "none") {
+    div.style.display = "flex";
+  } else {
+    div.style.display = "none";
+  }
 }
 
+function pedir() {
+  var divs = document.getElementsByClassName("carrinhopai");
+  var div = divs[0];
+  var endereco = document.getElementById("local");
 
-function fecharcarrinho(){
-    var divs = document.getElementsByClassName('carrinhopai');
-    var div = divs[0]; // Acessando o primeiro elemento da coleção
-     
-     if(div.style.display === 'flex'){
-         div.style.display = 'none';
-     }else{
-         div.style.display = 'flex';
-     }    
- }  
+  if (div.style.display === "flex" && endereco.value != "") {
+    div.style.display = "none";
+    window.alert("pedido realizado com sucesso");
+  } else {
+    div.style.display = "flex";
+    window.alert("digite um endereço");
+  }
+}
 
+function fecharcarrinho() {
+  var divs = document.getElementsByClassName("carrinhopai");
+  var div = divs[0];
 
+  if (div.style.display === "flex") {
+    div.style.display = "none";
+  } else {
+    div.style.display = "flex";
+  }
+}
 
 // Adicionar item ao carrinho
 function add(button) {
-    var cardBody = button.closest('.cards_body');
-    var nomePedido = cardBody.querySelector('h2').innerText;
-    var valorPedidoTexto = cardBody.querySelector('span').innerText.replace('valor:', '').replace('R$', '').trim();
-    var valorNumerico = parseFloat(valorPedidoTexto);
+  var cardBody = button.closest(".cards_body");
+  var nomePedido = cardBody.querySelector("h2").innerText;
+  var valorPedidoTexto = cardBody
+    .querySelector("span")
+    .innerText.replace("valor:", "")
+    .replace("R$", "")
+    .trim();
+  var valorNumerico = parseFloat(valorPedidoTexto);
 
-    if (isNaN(valorNumerico)) {
-        console.error('Erro na conversão do valor do pedido:', valorPedidoTexto);
-        alert('Erro na conversão do valor do pedido. Por favor, verifique os dados.');
-        return; // Interrompe a execução da função se o valor não for um número
-    }
+  if (isNaN(valorNumerico)) {
+    console.error("Erro na conversão do valor do pedido:", valorPedidoTexto);
+    alert(
+      "Erro na conversão do valor do pedido. Por favor, verifique os dados.",
+    );
+    return;
+  }
 
-    var pedido = {
-        nome_pedido: nomePedido,
-        valorpedido: valorNumerico // Certifique-se de que a propriedade está corretamente nomeada
-    };
+  var pedido = {
+    nome_pedido: nomePedido,
+    valorpedido: valorNumerico,
+  };
 
-    listaHamburguer.push(pedido);
-    localStorage.setItem('cart', JSON.stringify(listaHamburguer));
-    updateCarrinho();
+  listaHamburguer.push(pedido);
+  localStorage.setItem("cart", JSON.stringify(listaHamburguer));
+  updateCarrinho();
 }
 
-
 function updateCarrinho() {
-    var pedidos = "";
-    listaHamburguer.forEach(function(pedido, index) {
-        // Verifica se 'valorpedido' é um número válido
-        if (pedido.valorpedido != null && !isNaN(pedido.valorpedido)) {
-            var valorFormatado = pedido.valorpedido.toFixed(2);
-            pedidos += `<br> <div>${pedido.nome_pedido} </br> Valor: R$ ${valorFormatado} <button onclick="removerItem(${index})">Remover</button></div>`;
-        } else {
-            console.error('Valor inválido encontrado no carrinho:', pedido);
-            pedidos += `<div>${pedido.nome_pedido} <br> Valor inválido <button onclick="removerItem(${index})">Remover</button></div>`;
-        }
-    });
-    document.getElementById("dadoscarrinho").innerHTML = pedidos;
+  var pedidos = "";
+  var valorTotal = 0;
+
+  listaHamburguer.forEach(function (pedido, index) {
+    if (pedido.valorpedido != null && !isNaN(pedido.valorpedido)) {
+      var valorFormatado = pedido.valorpedido.toFixed(2);
+      pedidos += `<br> <div>${pedido.nome_pedido} </br> Valor: R$ ${valorFormatado} <button onclick="removerItem(${index})">Remover</button></div>`;
+
+      valorTotal += pedido.valorpedido;
+    } else {
+      console.error("Valor inválido encontrado no carrinho:", pedido);
+      pedidos += `<div>${pedido.nome_pedido} <br> Valor inválido <button onclick="removerItem(${index})">Remover</button></div>`;
+    }
+  });
+
+  // Exibe os itens e adiciona o valor total formatado no final
+  document.getElementById("dadoscarrinho").innerHTML =
+    pedidos + `<br><h3>Total: R$ ${valorTotal.toFixed(2)}</h3>`;
 }
 
 function removerItem(itemId) {
-    listaHamburguer.splice(itemId, 1);
-    localStorage.setItem('cart', JSON.stringify(listaHamburguer));
-    updateCarrinho();
+  listaHamburguer.splice(itemId, 1);
+  localStorage.setItem("cart", JSON.stringify(listaHamburguer));
+  updateCarrinho();
 }
 
 function loadCart() {
-    listaHamburguer = JSON.parse(localStorage.getItem('cart')) || [];
-    updateCarrinho();
+  listaHamburguer = JSON.parse(localStorage.getItem("cart")) || [];
+  updateCarrinho();
 }
-
 
 window.onload = loadCart;
